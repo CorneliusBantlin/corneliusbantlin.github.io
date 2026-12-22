@@ -86,7 +86,6 @@
     .crosshair.active {
       opacity: 1;
     }
-    /* Custom subtle scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); }
     ::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.35); border-radius: 999px; }
@@ -95,13 +94,9 @@
 </head>
 <body>
 
-  <!-- Three.js Canvas Mount -->
   <div id="canvas-container"></div>
-
-  <!-- Center Crosshair (visible in Pointer Lock) -->
   <div id="crosshair" class="crosshair"></div>
 
-  <!-- Top-Left Minimal HUD -->
   <header class="fixed top-3 left-3 right-3 sm:right-auto z-20 flex flex-wrap items-center gap-2 pointer-events-none">
     <div class="glass-panel rounded-xl px-4 py-2.5 pointer-events-auto flex items-center gap-3">
       <div>
@@ -137,7 +132,6 @@
     </div>
   </header>
 
-  <!-- Subtle Bottom-Center Controls Hint -->
   <div id="controls-hint" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 glass-panel rounded-full px-4 py-1.5 text-[11px] text-stone-300 flex items-center gap-3 pointer-events-none whitespace-nowrap">
     <span><strong class="text-amber-300">Drag</strong> or <strong class="text-amber-300">Double-Click</strong> to look</span>
     <span class="opacity-30">|</span>
@@ -146,7 +140,6 @@
     <span><strong class="text-amber-300">Click Frame</strong> to inspect</span>
   </div>
 
-  <!-- Collapsible Quick-Jump Directory Sidebar -->
   <aside id="directory-sidebar" class="fixed top-20 sm:top-3 right-3 bottom-14 sm:bottom-3 w-72 max-w-[calc(100vw-24px)] glass-panel rounded-2xl z-30 flex flex-col transform translate-x-[110%] transition-transform duration-300 ease-out">
     <div class="p-4 border-b border-amber-400/20 flex items-center justify-between">
       <div>
@@ -157,15 +150,11 @@
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
     </div>
-    <div id="directory-list" class="flex-1 overflow-y-auto p-3 space-y-1">
-      <!-- Populated dynamically -->
-    </div>
+    <div id="directory-list" class="flex-1 overflow-y-auto p-3 space-y-1"></div>
   </aside>
 
-  <!-- Toast / Status Notification -->
   <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 glass-panel rounded-xl px-4 py-2 text-xs text-amber-200 opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
-  <!-- Click-to-Inspect Artwork Lightbox Modal -->
   <div id="lightbox-modal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden items-center justify-center p-4 sm:p-8">
     <button id="lightbox-close" class="absolute top-4 right-4 glass-panel rounded-full p-2.5 text-stone-200 hover:text-amber-300 cursor-pointer z-10">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -191,7 +180,6 @@
     </div>
   </div>
 
-  <!-- Python Manifest Script Modal (for GitHub Pages Deployment) -->
   <div id="manifest-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden items-center justify-center p-4">
     <div class="glass-panel rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-amber-400/30">
       <div class="p-5 border-b border-amber-400/20 flex items-center justify-between">
@@ -207,7 +195,7 @@
         <ol class="text-xs text-stone-300 space-y-1.5 list-decimal list-inside">
           <li>Save the script below as <code class="text-amber-300">generate_manifest.py</code> inside your root photo folder (next to <code class="text-amber-300">index.html</code>).</li>
           <li>Run <code class="bg-black/40 px-1.5 py-0.5 rounded text-amber-200">python generate_manifest.py</code>.</li>
-          <li>Commit & push <code class="text-amber-300">index.html</code>, <code class="text-amber-300">gallery_manifest.json</code>, and your image folders to GitHub Pages. This gallery loads it automatically!</li>
+          <li>Commit & push <code class="text-amber-300">index.html</code>, <code class="text-amber-300">gallery_manifest.json</code>, and your R2 image tiers.</li>
         </ol>
         <div class="relative">
           <pre id="python-script-code" class="bg-[#0c0b09] border border-stone-700/80 rounded-xl p-4 text-[11px] leading-relaxed text-emerald-300 overflow-x-auto max-h-72 select-text"></pre>
@@ -218,9 +206,6 @@
   </div>
 
   <script>
-    // =========================================================================
-    // 1. CONFIGURATION, IGNORE LIST & DEMO FOLDER TREE (FROM USER SCREENSHOT)
-    // =========================================================================
     const IGNORED_DIRS = new Set(['_all_unique', '_debug', '.git', 'node_modules', '__pycache__']);
     const IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp', '.avif']);
 
@@ -265,35 +250,18 @@ print("Created gallery_manifest.json successfully!")`;
 
     document.getElementById('python-script-code').textContent = PYTHON_SCRIPT;
 
-    // Exact top-level folders from the user's screenshot, with demo subfolders
     function createDemoManifest() {
       const topFolders = [
-        'about',
-        'akapulko',
-        'babas_monks_and_nuns',
-        'bad_luck',
-        'bars_and_boobies',
-        'burma',
-        'colours',
-        'contact',
-        'cotton_candy',
-        'dark_and_silent',
-        'home',
-        'miasma',
-        'nutshells',
-        'picups_fancy_cars',
-        'scaffolds',
-        'south_africa',
-        'tourists',
-        'tram_and_train'
+        'about', 'akapulko', 'babas_monks_and_nuns', 'bad_luck', 'bars_and_boobies',
+        'burma', 'colours', 'contact', 'cotton_candy', 'dark_and_silent',
+        'home', 'miasma', 'nutshells', 'picups_fancy_cars', 'scaffolds',
+        'south_africa', 'tourists', 'tram_and_train'
       ];
-
       const demoSubfolders = {
         burma: ['temples_and_gold', 'street_life'],
         colours: ['warm_tones', 'neon_nights'],
         tourists: ['candid_moments']
       };
-
       const makeDemoImages = (folderPath, count) => {
         const arr = [];
         for (let i = 1; i <= count; i++) {
@@ -308,27 +276,74 @@ print("Created gallery_manifest.json successfully!")`;
         }
         return arr;
       };
-
       return {
         name: 'Museum',
         path: '',
         images: [],
         subfolders: topFolders.map((name, idx) => {
-          const count = 4 + (idx % 3); // 4 to 6 frames per room in demo mode
+          const count = 4 + (idx % 3);
           const subs = (demoSubfolders[name] || []).map((subName, sIdx) => ({
             name: subName,
             path: `${name}/${subName}`,
             images: makeDemoImages(`${name}/${subName}`, 4 + (sIdx % 2)),
             subfolders: []
           }));
-          return {
-            name,
-            path: name,
-            images: makeDemoImages(name, count),
-            subfolders: subs
-          };
+          return { name, path: name, images: makeDemoImages(name, count), subfolders: subs };
         })
       };
+    }
+
+    function normalizeManifest(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+
+      const baseUrl = (raw.r2BaseUrl || '').replace(/\/+$/, '');
+      const hasR2 = Boolean(baseUrl && !baseUrl.includes('REPLACE_WITH_YOUR_R2_PUBLIC_URL'));
+
+      const normImage = (img) => {
+        if (!img || typeof img !== 'object') return null;
+        const relFile = (img.file || '').replace(/^\/+/, '');
+        const medUrl = img.medUrl || img.url || (hasR2 && relFile ? `${baseUrl}/med/${relFile}` : '');
+        const fullUrl = img.fullUrl || img.url || (hasR2 && relFile ? `${baseUrl}/full/${relFile}` : medUrl);
+        const microUrl = img.microUrl || (hasR2 && relFile ? `${baseUrl}/micro/${relFile}` : medUrl);
+        const displayName = img.name || img.title || (relFile ? relFile.split('/').pop() : 'Untitled');
+        return {
+          ...img,
+          name: displayName,
+          url: medUrl || fullUrl || '',
+          medUrl: medUrl || fullUrl || '',
+          fullUrl: fullUrl || medUrl || '',
+          microUrl: microUrl || medUrl || '',
+          isDemo: Boolean(img.isDemo)
+        };
+      };
+
+      const normNode = (node, parentPath = '', depth = 0) => {
+        const name = node.name || (parentPath ? parentPath.split('/').pop() : 'Museum');
+        const path = node.path !== undefined ? node.path : parentPath;
+        const rawImages = Array.isArray(node.images) ? node.images : [];
+        const images = rawImages.map(normImage).filter(Boolean);
+
+        const rawSubs = Array.isArray(node.subfolders) ? node.subfolders : [];
+        const subfolders = rawSubs.map(sub => {
+          const subPath = sub.path || (path ? `${path}/${sub.name}` : sub.name);
+          return normNode(sub, subPath, depth + 1);
+        });
+
+        return { name, path, images, subfolders };
+      };
+
+      if (Array.isArray(raw.folders)) {
+        return {
+          name: 'Museum',
+          path: '',
+          images: [],
+          subfolders: raw.folders.map(f => normNode(f, f.path || f.name || '', 0))
+        };
+      }
+      if (Array.isArray(raw.subfolders) || Array.isArray(raw.images)) {
+        return normNode(raw, raw.path || '', 0);
+      }
+      return null;
     }
 
     function formatFolderName(raw) {
@@ -348,18 +363,14 @@ print("Created gallery_manifest.json successfully!")`;
       return Math.abs(h);
     }
 
-    // =========================================================================
-    // 2. THREE.JS SCENE, CAMERA, RENDERER & SHARED MATERIALS
-    // =========================================================================
     let scene, camera, renderer, museumGroup;
-    let rooms = [];          // Metadata & bounding boxes for rooms
-    let artworks = [];       // All interactive 3D painting meshes
+    let rooms = [];
+    let artworks = [];
     let disposableTextures = [];
     let currentManifest = null;
     let isLocalMode = false;
     let waterRipples = [];
 
-    // Navigation state
     const moveState = { forward: false, backward: false, left: false, right: false };
     let yaw = 0, pitch = 0;
     let isPointerLocked = false;
@@ -372,17 +383,14 @@ print("Created gallery_manifest.json successfully!")`;
     const mouse = new THREE.Vector2();
     let maxAnisotropy = 4;
 
-    // Lightbox state
     let activeLightboxRoom = null;
     let activeLightboxIndex = 0;
 
-    // Shared procedural textures
     let marbleFloorTexture, limestoneWallTexture, courtyardStoneTexture;
 
     function initThree() {
       const container = document.getElementById('canvas-container');
       scene = new THREE.Scene();
-      // Bright sunlit Parisian afternoon sky
       scene.background = new THREE.Color(0xcce2f5);
       scene.fog = new THREE.FogExp2(0xdfeaf4, 0.0052);
 
@@ -399,10 +407,8 @@ print("Created gallery_manifest.json successfully!")`;
       maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
       container.appendChild(renderer.domElement);
 
-      // Soft sunlit sky dome
       addSkyDome();
 
-      // Natural Louvre courtyard daylighting
       const hemi = new THREE.HemisphereLight(0xf6fbff, 0x9c8b70, 0.92);
       scene.add(hemi);
 
@@ -449,7 +455,6 @@ print("Created gallery_manifest.json successfully!")`;
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 512, 512);
 
-      // Soft sun glow
       const sunGrad = ctx.createRadialGradient(340, 140, 6, 340, 140, 110);
       sunGrad.addColorStop(0, 'rgba(255, 252, 232, 0.95)');
       sunGrad.addColorStop(0.3, 'rgba(255, 240, 200, 0.4)');
@@ -477,7 +482,6 @@ print("Created gallery_manifest.json successfully!")`;
           const isLight = ((x / tile) + (y / tile)) % 2 === 0;
           ctx.fillStyle = isLight ? '#f3efe6' : '#ddd4c4';
           ctx.fillRect(x, y, tile, tile);
-          // Subtle travertine veining
           ctx.strokeStyle = isLight ? 'rgba(180,165,140,0.22)' : 'rgba(120,105,85,0.2)';
           ctx.lineWidth = 2;
           ctx.beginPath();
@@ -505,7 +509,6 @@ print("Created gallery_manifest.json successfully!")`;
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#efe6d5';
       ctx.fillRect(0, 0, 512, 512);
-
       const rows = 8;
       const rowH = 512 / rows;
       for (let r = 0; r < rows; r++) {
@@ -559,24 +562,20 @@ print("Created gallery_manifest.json successfully!")`;
       canvas.width = 640;
       canvas.height = 140;
       const ctx = canvas.getContext('2d');
-
       ctx.fillStyle = '#1b1611';
       ctx.fillRect(0, 0, 640, 140);
       ctx.strokeStyle = '#d4af37';
       ctx.lineWidth = 6;
       ctx.strokeRect(8, 8, 624, 124);
-
       ctx.fillStyle = '#f8f2e4';
       ctx.font = 'bold 40px "Playfair Display", Georgia, serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const displayTitle = title.length > 22 ? title.slice(0, 21) + '…' : title;
       ctx.fillText(displayTitle, 320, 56);
-
       ctx.fillStyle = '#d4af37';
       ctx.font = '600 22px Inter, sans-serif';
       ctx.fillText(subtitle, 320, 102);
-
       const tex = new THREE.CanvasTexture(canvas);
       tex.encoding = THREE.sRGBEncoding;
       tex.anisotropy = maxAnisotropy;
@@ -612,41 +611,29 @@ print("Created gallery_manifest.json successfully!")`;
       canvas.width = 512;
       canvas.height = 384;
       const ctx = canvas.getContext('2d');
-
       const hue = imgMeta.seed % 360;
       const hue2 = (hue + 48) % 360;
-
       const grad = ctx.createLinearGradient(0, 0, 512, 384);
       grad.addColorStop(0, `hsl(${hue}, 38%, 22%)`);
       grad.addColorStop(1, `hsl(${hue2}, 42%, 12%)`);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 512, 384);
-
-      // Abstract museum composition shapes
       ctx.fillStyle = `hsla(${hue2}, 65%, 62%, 0.22)`;
       ctx.beginPath();
       ctx.arc(140 + (imgMeta.seed % 220), 120 + (imgMeta.seed % 140), 75 + (imgMeta.seed % 50), 0, Math.PI * 2);
       ctx.fill();
-
       ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
       ctx.lineWidth = 3;
       ctx.strokeRect(26, 26, 460, 332);
-
       ctx.fillStyle = '#f5efe2';
       ctx.font = 'bold 30px "Playfair Display", Georgia, serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const label = imgMeta.folderLabel.length > 22 ? imgMeta.folderLabel.slice(0, 21) + '…' : imgMeta.folderLabel;
       ctx.fillText(label, 256, 170);
-
       ctx.fillStyle = '#d4af37';
       ctx.font = '500 18px Inter, sans-serif';
       ctx.fillText(`Frame ${imgMeta.index} of ${imgMeta.total}`, 256, 218);
-
-      ctx.fillStyle = 'rgba(245, 239, 226, 0.55)';
-      ctx.font = '13px Inter, sans-serif';
-      ctx.fillText('Load Local Folder to display real photos', 256, 258);
-
       const tex = new THREE.CanvasTexture(canvas);
       tex.encoding = THREE.sRGBEncoding;
       tex.anisotropy = maxAnisotropy;
@@ -654,11 +641,9 @@ print("Created gallery_manifest.json successfully!")`;
       return tex;
     }
 
-    // Resize real local/remote images onto a clean canvas to avoid crashing WebGL
     function loadScaledImageTexture(imgMeta, targetMesh) {
-      const url = imgMeta.url;
+      const url = imgMeta.medUrl || imgMeta.url;
       if (!url) return;
-
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => {
@@ -666,19 +651,13 @@ print("Created gallery_manifest.json successfully!")`;
         let w = img.naturalWidth || img.width;
         let h = img.naturalHeight || img.height;
         if (w > maxDim || h > maxDim) {
-          if (w >= h) {
-            h = Math.round((h * maxDim) / w);
-            w = maxDim;
-          } else {
-            w = Math.round((w * maxDim) / h);
-            h = maxDim;
-          }
+          if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          else { w = Math.round((w * maxDim) / h); h = maxDim; }
         }
         const c = document.createElement('canvas');
         c.width = w;
         c.height = h;
-        const ctx = c.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
 
         const tex = new THREE.CanvasTexture(c);
         tex.encoding = THREE.sRGBEncoding;
@@ -689,23 +668,16 @@ print("Created gallery_manifest.json successfully!")`;
         targetMesh.material.color.set(0xffffff);
         targetMesh.material.needsUpdate = true;
 
-        // Preserve natural aspect ratio inside the frame
-        const aspect = w / h;
         const frameGroup = targetMesh.parent;
         if (frameGroup && frameGroup.userData.resizeForAspect) {
-          frameGroup.userData.resizeForAspect(aspect);
+          frameGroup.userData.resizeForAspect(w / h);
         }
       };
       img.src = url;
     }
 
-    // =========================================================================
-    // 3. LOUVRE COURTYARD & ORGANIC TREE-LIKE BRANCHING GALLERY BUILDER
-    // =========================================================================
     function clearMuseum() {
-      while (museumGroup.children.length > 0) {
-        museumGroup.remove(museumGroup.children[0]);
-      }
+      while (museumGroup.children.length > 0) museumGroup.remove(museumGroup.children[0]);
       for (const tex of disposableTextures) tex.dispose();
       disposableTextures = [];
       rooms = [];
@@ -715,64 +687,30 @@ print("Created gallery_manifest.json successfully!")`;
 
     function createClassicalColumn(height, radius, marbleMat, goldMat) {
       const g = new THREE.Group();
-      // Plinth base
       const plinth = new THREE.Mesh(new THREE.BoxGeometry(radius * 3.1, 0.36, radius * 3.1), marbleMat);
-      plinth.position.y = 0.18;
-      plinth.castShadow = true;
-      plinth.receiveShadow = true;
-      g.add(plinth);
-
-      // Torus base ring
+      plinth.position.y = 0.18; plinth.castShadow = true; plinth.receiveShadow = true; g.add(plinth);
       const torus = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.25, radius * 1.38, 0.24, 16), marbleMat);
-      torus.position.y = 0.48;
-      g.add(torus);
-
-      // Fluted shaft (16-sided cylinder for crisp classical light catching)
+      torus.position.y = 0.48; g.add(torus);
       const shaftH = height - 1.25;
       const shaft = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.9, radius, shaftH, 16), marbleMat);
-      shaft.position.y = 0.6 + shaftH / 2;
-      shaft.castShadow = true;
-      shaft.receiveShadow = true;
-      g.add(shaft);
-
-      // Capital neck ring
+      shaft.position.y = 0.6 + shaftH / 2; shaft.castShadow = true; shaft.receiveShadow = true; g.add(shaft);
       const neck = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.15, radius * 0.95, 0.22, 16), goldMat);
-      neck.position.y = height - 0.56;
-      g.add(neck);
-
-      // Capital bell
+      neck.position.y = height - 0.56; g.add(neck);
       const cap = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.5, radius * 1.05, 0.32, 16), marbleMat);
-      cap.position.y = height - 0.32;
-      g.add(cap);
-
-      // Abacus slab
+      cap.position.y = height - 0.32; g.add(cap);
       const abacus = new THREE.Mesh(new THREE.BoxGeometry(radius * 3.1, 0.18, radius * 3.1), marbleMat);
-      abacus.position.y = height - 0.09;
-      g.add(abacus);
+      abacus.position.y = height - 0.09; g.add(abacus);
       return g;
     }
 
     function createCypressTree(scale = 1.0) {
       const g = new THREE.Group();
-      const trunk = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.14 * scale, 0.2 * scale, 1.3 * scale, 8),
-        new THREE.MeshStandardMaterial({ color: 0x5c432c, roughness: 0.9 })
-      );
-      trunk.position.y = 0.65 * scale;
-      trunk.castShadow = true;
-      g.add(trunk);
-
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14 * scale, 0.2 * scale, 1.3 * scale, 8), new THREE.MeshStandardMaterial({ color: 0x5c432c, roughness: 0.9 }));
+      trunk.position.y = 0.65 * scale; trunk.castShadow = true; g.add(trunk);
       const foliageMat = new THREE.MeshStandardMaterial({ color: 0x3b6036, roughness: 0.85 });
-      const layers = [
-        { r: 1.05, h: 2.8, y: 2.2 },
-        { r: 0.82, h: 2.6, y: 3.6 },
-        { r: 0.52, h: 2.1, y: 4.9 }
-      ];
-      layers.forEach(l => {
+      [{ r: 1.05, h: 2.8, y: 2.2 }, { r: 0.82, h: 2.6, y: 3.6 }, { r: 0.52, h: 2.1, y: 4.9 }].forEach(l => {
         const cone = new THREE.Mesh(new THREE.ConeGeometry(l.r * scale, l.h * scale, 10), foliageMat);
-        cone.position.y = l.y * scale;
-        cone.castShadow = true;
-        g.add(cone);
+        cone.position.y = l.y * scale; cone.castShadow = true; g.add(cone);
       });
       return g;
     }
@@ -780,45 +718,24 @@ print("Created gallery_manifest.json successfully!")`;
     function createMarbleBench(marbleMat, goldMat) {
       const g = new THREE.Group();
       const seat = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.16, 0.8), marbleMat);
-      seat.position.y = 0.52;
-      seat.castShadow = true;
-      seat.receiveShadow = true;
-      g.add(seat);
-
+      seat.position.y = 0.52; seat.castShadow = true; seat.receiveShadow = true; g.add(seat);
       const legGeo = new THREE.BoxGeometry(0.24, 0.44, 0.68);
-      const legL = new THREE.Mesh(legGeo, marbleMat);
-      legL.position.set(-0.95, 0.22, 0);
-      legL.castShadow = true;
-      const legR = new THREE.Mesh(legGeo, marbleMat);
-      legR.position.set(0.95, 0.22, 0);
-      legR.castShadow = true;
+      const legL = new THREE.Mesh(legGeo, marbleMat); legL.position.set(-0.95, 0.22, 0); legL.castShadow = true;
+      const legR = new THREE.Mesh(legGeo, marbleMat); legR.position.set(0.95, 0.22, 0); legR.castShadow = true;
       g.add(legL, legR);
-
       const trim = new THREE.Mesh(new THREE.BoxGeometry(2.66, 0.04, 0.86), goldMat);
-      trim.position.y = 0.56;
-      g.add(trim);
+      trim.position.y = 0.56; g.add(trim);
       return g;
     }
 
     function createPedestalSculpture(marbleMat, goldMat) {
       const g = new THREE.Group();
       const ped = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.15, 0.75), marbleMat);
-      ped.position.y = 0.575;
-      ped.castShadow = true;
-      ped.receiveShadow = true;
-      g.add(ped);
-
+      ped.position.y = 0.575; ped.castShadow = true; ped.receiveShadow = true; g.add(ped);
       const cap = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.08, 0.86), goldMat);
-      cap.position.y = 1.18;
-      g.add(cap);
-
-      const orb = new THREE.Mesh(
-        new THREE.TorusKnotGeometry(0.26, 0.075, 48, 8),
-        new THREE.MeshStandardMaterial({ color: 0xdfb953, roughness: 0.25, metalness: 0.85 })
-      );
-      orb.position.y = 1.65;
-      orb.castShadow = true;
-      g.add(orb);
+      cap.position.y = 1.18; g.add(cap);
+      const orb = new THREE.Mesh(new THREE.TorusKnotGeometry(0.26, 0.075, 48, 8), new THREE.MeshStandardMaterial({ color: 0xdfb953, roughness: 0.25, metalness: 0.85 }));
+      orb.position.y = 1.65; orb.castShadow = true; g.add(orb);
       return g;
     }
 
@@ -827,20 +744,14 @@ print("Created gallery_manifest.json successfully!")`;
       const half = baseSize / 2;
       const apex = new THREE.Vector3(0, height, 0);
       const corners = [
-        new THREE.Vector3(-half, 0, -half),
-        new THREE.Vector3(half, 0, -half),
-        new THREE.Vector3(half, 0, half),
-        new THREE.Vector3(-half, 0, half)
+        new THREE.Vector3(-half, 0, -half), new THREE.Vector3(half, 0, -half),
+        new THREE.Vector3(half, 0, half), new THREE.Vector3(-half, 0, half)
       ];
-
-      // Glass faces
       const glassGeom = new THREE.ConeGeometry(baseSize * 0.707, height, 4);
       glassGeom.rotateY(Math.PI / 4);
       const pyramidGlass = new THREE.Mesh(glassGeom, glassMat);
-      pyramidGlass.position.y = height / 2;
-      g.add(pyramidGlass);
+      pyramidGlass.position.y = height / 2; g.add(pyramidGlass);
 
-      // Steel diagrid ribs
       const makeBeam = (p1, p2, r = 0.065) => {
         const dist = p1.distanceTo(p2);
         const beam = new THREE.Mesh(new THREE.CylinderGeometry(r, r, dist, 6), steelMat);
@@ -848,22 +759,13 @@ print("Created gallery_manifest.json successfully!")`;
         beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p2.clone().sub(p1).normalize());
         g.add(beam);
       };
-
       for (let i = 0; i < 4; i++) {
-        const c1 = corners[i];
-        const c2 = corners[(i + 1) % 4];
-        makeBeam(c1, c2, 0.11);
-        makeBeam(c1, apex, 0.09);
-
-        // Diagonal mullions on each face
-        const steps = 4;
-        for (let s = 1; s < steps; s++) {
-          const t = s / steps;
-          const bPt = new THREE.Vector3().lerpVectors(c1, c2, t);
-          const lPt = new THREE.Vector3().lerpVectors(c1, apex, t);
-          const rPt = new THREE.Vector3().lerpVectors(c2, apex, t);
-          makeBeam(bPt, apex, 0.035);
-          makeBeam(lPt, rPt, 0.035);
+        const c1 = corners[i], c2 = corners[(i + 1) % 4];
+        makeBeam(c1, c2, 0.11); makeBeam(c1, apex, 0.09);
+        for (let s = 1; s < 4; s++) {
+          const t = s / 4;
+          makeBeam(new THREE.Vector3().lerpVectors(c1, c2, t), apex, 0.035);
+          makeBeam(new THREE.Vector3().lerpVectors(c1, apex, t), new THREE.Vector3().lerpVectors(c2, apex, t), 0.035);
         }
       }
       return g;
@@ -872,37 +774,23 @@ print("Created gallery_manifest.json successfully!")`;
     function buildGlassRoofSection(width, length, wallHeight, steelMat, glassMat) {
       const g = new THREE.Group();
       const roofPeak = wallHeight + 2.1;
-
       const planeGeo = new THREE.PlaneGeometry(width * 0.56, length);
       const leftGlass = new THREE.Mesh(planeGeo, glassMat);
-      leftGlass.rotation.x = -Math.PI / 2;
-      leftGlass.rotation.y = Math.atan2(2.1, width / 2);
+      leftGlass.rotation.x = -Math.PI / 2; leftGlass.rotation.y = Math.atan2(2.1, width / 2);
       leftGlass.position.set(-width * 0.25, wallHeight + 1.05, 0);
-
       const rightGlass = new THREE.Mesh(planeGeo, glassMat);
-      rightGlass.rotation.x = -Math.PI / 2;
-      rightGlass.rotation.y = -Math.atan2(2.1, width / 2);
+      rightGlass.rotation.x = -Math.PI / 2; rightGlass.rotation.y = -Math.atan2(2.1, width / 2);
       rightGlass.position.set(width * 0.25, wallHeight + 1.05, 0);
-
       g.add(leftGlass, rightGlass);
-
-      // Steel ridge beam
       const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, length), steelMat);
-      ridge.position.set(0, roofPeak, 0);
-      g.add(ridge);
-
-      // Repeating arched steel ribs
+      ridge.position.set(0, roofPeak, 0); g.add(ridge);
       const ribCount = Math.max(2, Math.floor(length / 3.4));
       for (let i = 0; i <= ribCount; i++) {
         const z = -length / 2 + (i / ribCount) * length;
         const barL = new THREE.Mesh(new THREE.BoxGeometry(width * 0.56, 0.1, 0.1), steelMat);
-        barL.position.set(-width * 0.25, wallHeight + 1.05, z);
-        barL.rotation.z = Math.atan2(2.1, width / 2);
-
+        barL.position.set(-width * 0.25, wallHeight + 1.05, z); barL.rotation.z = Math.atan2(2.1, width / 2);
         const barR = new THREE.Mesh(new THREE.BoxGeometry(width * 0.56, 0.1, 0.1), steelMat);
-        barR.position.set(width * 0.25, wallHeight + 1.05, z);
-        barR.rotation.z = -Math.atan2(2.1, width / 2);
-
+        barR.position.set(width * 0.25, wallHeight + 1.05, z); barR.rotation.z = -Math.atan2(2.1, width / 2);
         g.add(barL, barR);
       }
       return g;
@@ -912,125 +800,48 @@ print("Created gallery_manifest.json successfully!")`;
       clearMuseum();
       currentManifest = manifest;
 
-      const floorMat = new THREE.MeshStandardMaterial({
-        map: marbleFloorTexture,
-        roughness: 0.26,
-        metalness: 0.08
-      });
-      const wallMat = new THREE.MeshStandardMaterial({
-        map: limestoneWallTexture,
-        roughness: 0.85,
-        metalness: 0.02
-      });
-      const courtyardMat = new THREE.MeshStandardMaterial({
-        map: courtyardStoneTexture,
-        roughness: 0.72
-      });
-      const marbleMat = new THREE.MeshStandardMaterial({
-        color: 0xf5f0e6,
-        roughness: 0.35,
-        metalness: 0.05
-      });
-      const woodMat = new THREE.MeshStandardMaterial({
-        color: 0x3b2618,
-        roughness: 0.45,
-        metalness: 0.12
-      });
-      const goldMat = new THREE.MeshStandardMaterial({
-        color: 0xd4af37,
-        roughness: 0.28,
-        metalness: 0.82
-      });
-      const steelMat = new THREE.MeshStandardMaterial({
-        color: 0x2c3238,
-        roughness: 0.4,
-        metalness: 0.78
-      });
-      const glassMat = new THREE.MeshPhysicalMaterial({
-        color: 0xdcf0ff,
-        transparent: true,
-        opacity: 0.24,
-        roughness: 0.08,
-        metalness: 0.15,
-        side: THREE.DoubleSide
-      });
+      const floorMat = new THREE.MeshStandardMaterial({ map: marbleFloorTexture, roughness: 0.26, metalness: 0.08 });
+      const wallMat = new THREE.MeshStandardMaterial({ map: limestoneWallTexture, roughness: 0.85, metalness: 0.02 });
+      const courtyardMat = new THREE.MeshStandardMaterial({ map: courtyardStoneTexture, roughness: 0.72 });
+      const marbleMat = new THREE.MeshStandardMaterial({ color: 0xf5f0e6, roughness: 0.35, metalness: 0.05 });
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x3b2618, roughness: 0.45, metalness: 0.12 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.28, metalness: 0.82 });
+      const steelMat = new THREE.MeshStandardMaterial({ color: 0x2c3238, roughness: 0.4, metalness: 0.78 });
+      const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xdcf0ff, transparent: true, opacity: 0.24, roughness: 0.08, metalness: 0.15, side: THREE.DoubleSide });
 
       const topRooms = manifest.subfolders || [];
-      const roomHeight = 6.2; // Tall grand Louvre-like ceilings
-      const courtyardRadius = Math.max(24, topRooms.length * 2.15);
+      const roomHeight = 6.2;
+      const courtyardRadius = Math.max(24, Math.min(64, topRooms.length * 2.15));
 
-      // Wide sunlit outdoor park ground surrounding the entire complex
-      const outerGround = new THREE.Mesh(
-        new THREE.CircleGeometry(courtyardRadius + 160, 48),
-        new THREE.MeshStandardMaterial({ color: 0x6f8f59, roughness: 0.96 })
-      );
-      outerGround.rotation.x = -Math.PI / 2;
-      outerGround.position.y = -0.06;
-      outerGround.receiveShadow = true;
-      museumGroup.add(outerGround);
+      const outerGround = new THREE.Mesh(new THREE.CircleGeometry(courtyardRadius + 160, 48), new THREE.MeshStandardMaterial({ color: 0x6f8f59, roughness: 0.96 }));
+      outerGround.rotation.x = -Math.PI / 2; outerGround.position.y = -0.06; outerGround.receiveShadow = true; museumGroup.add(outerGround);
 
-      // Central sunlit stone-paved Louvre Courtyard plaza
       const plaza = new THREE.Mesh(new THREE.CircleGeometry(courtyardRadius + 1.5, 48), courtyardMat);
-      plaza.rotation.x = -Math.PI / 2;
-      plaza.receiveShadow = true;
-      museumGroup.add(plaza);
+      plaza.rotation.x = -Math.PI / 2; plaza.receiveShadow = true; museumGroup.add(plaza);
 
-      // Center Reflecting Water Pool
       const poolRadius = 8.2;
-      const poolRim = new THREE.Mesh(
-        new THREE.RingGeometry(poolRadius - 0.1, poolRadius + 0.8, 36),
-        marbleMat
-      );
-      poolRim.rotation.x = -Math.PI / 2;
-      poolRim.position.y = 0.03;
-      museumGroup.add(poolRim);
-
-      const poolWall = new THREE.Mesh(
-        new THREE.CylinderGeometry(poolRadius + 0.8, poolRadius + 0.8, 0.35, 36, 1, true),
-        marbleMat
-      );
-      poolWall.position.y = 0.175;
-      museumGroup.add(poolWall);
-
-      const water = new THREE.Mesh(
-        new THREE.CircleGeometry(poolRadius, 36),
-        new THREE.MeshPhysicalMaterial({
-          color: 0x4ba3c3,
-          roughness: 0.06,
-          metalness: 0.18,
-          transparent: true,
-          opacity: 0.78
-        })
-      );
-      water.rotation.x = -Math.PI / 2;
-      water.position.y = 0.16;
-      museumGroup.add(water);
+      const poolRim = new THREE.Mesh(new THREE.RingGeometry(poolRadius - 0.1, poolRadius + 0.8, 36), marbleMat);
+      poolRim.rotation.x = -Math.PI / 2; poolRim.position.y = 0.03; museumGroup.add(poolRim);
+      const poolWall = new THREE.Mesh(new THREE.CylinderGeometry(poolRadius + 0.8, poolRadius + 0.8, 0.35, 36, 1, true), marbleMat);
+      poolWall.position.y = 0.175; museumGroup.add(poolWall);
+      const water = new THREE.Mesh(new THREE.CircleGeometry(poolRadius, 36), new THREE.MeshPhysicalMaterial({ color: 0x4ba3c3, roughness: 0.06, metalness: 0.18, transparent: true, opacity: 0.78 }));
+      water.rotation.x = -Math.PI / 2; water.position.y = 0.16; museumGroup.add(water);
       waterRipples.push(water);
 
-      // Louvre-style glass & steel pyramid rising from the reflecting pool!
       const pyramid = buildLouvreSkylightPyramid(10.5, 7.2, steelMat, glassMat);
-      pyramid.position.y = 0.18;
-      museumGroup.add(pyramid);
+      pyramid.position.y = 0.18; museumGroup.add(pyramid);
 
-      // Classical courtyard landscaping: cypress trees, hedges, benches, sculptures
-      const decorCount = 12;
-      for (let i = 0; i < decorCount; i++) {
-        const angle = (i / decorCount) * Math.PI * 2;
+      for (let i = 0; i < 12; i++) {
+        const angle = (i / 12) * Math.PI * 2;
         const rTree = poolRadius + 4.8;
-        const tx = Math.cos(angle) * rTree;
-        const tz = Math.sin(angle) * rTree;
-
+        const tx = Math.cos(angle) * rTree, tz = Math.sin(angle) * rTree;
         if (i % 2 === 0) {
           const tree = createCypressTree(0.95 + (i % 3) * 0.15);
-          tree.position.set(tx, 0, tz);
-          museumGroup.add(tree);
+          tree.position.set(tx, 0, tz); museumGroup.add(tree);
         } else {
           const bench = createMarbleBench(marbleMat, goldMat);
-          bench.position.set(tx, 0, tz);
-          bench.rotation.y = -angle + Math.PI / 2;
-          museumGroup.add(bench);
+          bench.position.set(tx, 0, tz); bench.rotation.y = -angle + Math.PI / 2; museumGroup.add(bench);
         }
-
         if (i % 3 === 0) {
           const ped = createPedestalSculpture(marbleMat, goldMat);
           ped.position.set(Math.cos(angle) * (poolRadius + 2.2), 0, Math.sin(angle) * (poolRadius + 2.2));
@@ -1038,7 +849,6 @@ print("Created gallery_manifest.json successfully!")`;
         }
       }
 
-      // Register Central Courtyard for HUD & Teleport
       const courtyardRecord = {
         id: 'courtyard',
         name: 'Louvre Courtyard',
@@ -1047,35 +857,15 @@ print("Created gallery_manifest.json successfully!")`;
         center: new THREE.Vector3(0, playerEyeHeight, poolRadius + 7.5),
         lookAt: new THREE.Vector3(0, 2.2, 0),
         images: [],
-        bounds: {
-          centerX: 0,
-          centerZ: 0,
-          radius: courtyardRadius
-        }
+        bounds: { centerX: 0, centerZ: 0, radius: courtyardRadius }
       };
       rooms.push(courtyardRecord);
 
-      // Organic radial TREE-LIKE branching of all top-level galleries around the courtyard
       topRooms.forEach((folder, idx) => {
         const angle = (idx / Math.max(1, topRooms.length)) * Math.PI * 2;
-        const startX = Math.cos(angle) * courtyardRadius;
-        const startZ = Math.sin(angle) * courtyardRadius;
-
         buildGalleryBranch(
-          folder,
-          startX,
-          startZ,
-          angle,
-          0,
-          roomHeight,
-          wallMat,
-          marbleMat,
-          woodMat,
-          goldMat,
-          floorMat,
-          steelMat,
-          glassMat,
-          'Museum'
+          folder, Math.cos(angle) * courtyardRadius, Math.sin(angle) * courtyardRadius,
+          angle, 0, roomHeight, wallMat, marbleMat, woodMat, goldMat, floorMat, steelMat, glassMat, 'Museum'
         );
       });
 
@@ -1086,165 +876,90 @@ print("Created gallery_manifest.json successfully!")`;
     function buildGalleryBranch(folder, entryX, entryZ, angle, depth, roomHeight, wallMat, marbleMat, woodMat, goldMat, floorMat, steelMat, glassMat, parentBreadcrumb) {
       const images = folder.images || [];
       const subfolders = folder.subfolders || [];
-
       const perSideWall = Math.max(2, Math.ceil(images.length / 2));
-      const frameSpacing = 3.4;
-      const roomLen = Math.max(11.5, perSideWall * frameSpacing + 4.0);
+      const roomLen = Math.max(11.5, perSideWall * 3.4 + 4.0);
       const roomWid = depth === 0 ? 7.8 : 6.6;
-
       const breadcrumb = `${parentBreadcrumb} / ${formatFolderName(folder.name)}`;
 
-      // Create a rotated local group aligned outward along the tree branch angle
       const branchGroup = new THREE.Group();
       branchGroup.position.set(entryX, 0, entryZ);
-      // In Three.js local +Z points outward along (sin(ry), cos(ry)); align local +Z with (cos(angle), sin(angle))
       branchGroup.rotation.y = Math.atan2(Math.cos(angle), Math.sin(angle));
       museumGroup.add(branchGroup);
 
-      // Marble checkerboard floor
       const floor = new THREE.Mesh(new THREE.PlaneGeometry(roomWid, roomLen), floorMat);
-      floor.rotation.x = -Math.PI / 2;
-      floor.position.set(0, 0.02, roomLen / 2);
-      floor.receiveShadow = true;
-      branchGroup.add(floor);
+      floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.02, roomLen / 2); floor.receiveShadow = true; branchGroup.add(floor);
 
-      // Open Glass Skylight Roof with steel diagrid ribs
       const skylight = buildGlassRoofSection(roomWid, roomLen, roomHeight, steelMat, glassMat);
-      skylight.position.set(0, 0, roomLen / 2);
-      branchGroup.add(skylight);
+      skylight.position.set(0, 0, roomLen / 2); branchGroup.add(skylight);
 
-      // Tall cream limestone side walls
       const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.35, roomHeight, roomLen), wallMat);
-      leftWall.position.set(-roomWid / 2, roomHeight / 2, roomLen / 2);
-      leftWall.castShadow = true;
-      leftWall.receiveShadow = true;
-
+      leftWall.position.set(-roomWid / 2, roomHeight / 2, roomLen / 2); leftWall.castShadow = true; leftWall.receiveShadow = true;
       const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.35, roomHeight, roomLen), wallMat);
-      rightWall.position.set(roomWid / 2, roomHeight / 2, roomLen / 2);
-      rightWall.castShadow = true;
-      rightWall.receiveShadow = true;
+      rightWall.position.set(roomWid / 2, roomHeight / 2, roomLen / 2); rightWall.castShadow = true; rightWall.receiveShadow = true;
       branchGroup.add(leftWall, rightWall);
 
-      // Fluted classical columns flanking the grand entrance portal
-      const colL = createClassicalColumn(roomHeight, 0.34, marbleMat, goldMat);
-      colL.position.set(-roomWid / 2 + 0.55, 0, 0.2);
-      const colR = createClassicalColumn(roomHeight, 0.34, marbleMat, goldMat);
-      colR.position.set(roomWid / 2 - 0.55, 0, 0.2);
+      const colL = createClassicalColumn(roomHeight, 0.34, marbleMat, goldMat); colL.position.set(-roomWid / 2 + 0.55, 0, 0.2);
+      const colR = createClassicalColumn(roomHeight, 0.34, marbleMat, goldMat); colR.position.set(roomWid / 2 - 0.55, 0, 0.2);
       branchGroup.add(colL, colR);
 
-      // Overhead cornice & gilded signage plaque facing the courtyard / parent branch
       const cornice = new THREE.Mesh(new THREE.BoxGeometry(roomWid + 0.8, 0.55, 0.65), marbleMat);
-      cornice.position.set(0, roomHeight + 0.2, 0.15);
-      branchGroup.add(cornice);
+      cornice.position.set(0, roomHeight + 0.2, 0.15); branchGroup.add(cornice);
 
       const countLabel = `${images.length} artwork${images.length === 1 ? '' : 's'}` +
         (subfolders.length ? ` · ${subfolders.length} off-shoot${subfolders.length === 1 ? '' : 's'}` : '');
       const signTex = createSignTexture(formatFolderName(folder.name), countLabel);
-      const sign = new THREE.Mesh(
-        new THREE.PlaneGeometry(4.0, 0.9),
-        new THREE.MeshBasicMaterial({ map: signTex })
-      );
-      sign.position.set(0, roomHeight - 0.85, -0.05);
-      sign.rotation.y = Math.PI;
-      branchGroup.add(sign);
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 0.9), new THREE.MeshBasicMaterial({ map: signTex }));
+      sign.position.set(0, roomHeight - 0.85, -0.05); sign.rotation.y = Math.PI; branchGroup.add(sign);
 
-      // Far end wall (solid if leaf branch, open portal if subfolders sprout from it)
       if (subfolders.length === 0) {
         const endWall = new THREE.Mesh(new THREE.BoxGeometry(roomWid, roomHeight, 0.35), wallMat);
-        endWall.position.set(0, roomHeight / 2, roomLen);
-        endWall.castShadow = true;
-        endWall.receiveShadow = true;
-        branchGroup.add(endWall);
+        endWall.position.set(0, roomHeight / 2, roomLen); endWall.castShadow = true; endWall.receiveShadow = true; branchGroup.add(endWall);
       } else {
-        const endColL = createClassicalColumn(roomHeight, 0.3, marbleMat, goldMat);
-        endColL.position.set(-roomWid / 2 + 0.55, 0, roomLen - 0.15);
-        const endColR = createClassicalColumn(roomHeight, 0.3, marbleMat, goldMat);
-        endColR.position.set(roomWid / 2 - 0.55, 0, roomLen - 0.15);
+        const endColL = createClassicalColumn(roomHeight, 0.3, marbleMat, goldMat); endColL.position.set(-roomWid / 2 + 0.55, 0, roomLen - 0.15);
+        const endColR = createClassicalColumn(roomHeight, 0.3, marbleMat, goldMat); endColR.position.set(roomWid / 2 - 0.55, 0, roomLen - 0.15);
         branchGroup.add(endColL, endColR);
       }
 
-      // Compute world center & lookAt for smooth teleportation
       const dirVec = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
       const worldCenter = new THREE.Vector3(entryX, playerEyeHeight, entryZ).addScaledVector(dirVec, roomLen * 0.5);
       const spawnPt = new THREE.Vector3(entryX, playerEyeHeight, entryZ).addScaledVector(dirVec, 2.2);
       const lookPt = new THREE.Vector3(entryX, playerEyeHeight, entryZ).addScaledVector(dirVec, roomLen);
 
       const roomRecord = {
-        id: folder.path || folder.name,
-        name: formatFolderName(folder.name),
-        breadcrumb,
-        depth,
-        center: spawnPt,
-        lookAt: lookPt,
-        images,
-        bounds: {
-          centerX: worldCenter.x,
-          centerZ: worldCenter.z,
-          radius: Math.max(roomLen, roomWid) * 0.55
-        }
+        id: folder.path || folder.name, name: formatFolderName(folder.name), breadcrumb, depth,
+        center: spawnPt, lookAt: lookPt, images,
+        bounds: { centerX: worldCenter.x, centerZ: worldCenter.z, radius: Math.max(roomLen, roomWid) * 0.55 }
       };
       rooms.push(roomRecord);
 
-      // Mount ornate gilded framed artworks along both tall limestone walls
       const half = Math.ceil(images.length / 2);
-      const wallA = images.slice(0, half);
-      const wallB = images.slice(half);
-
-      wallA.forEach((imgMeta, idx) => {
-        const frac = (idx + 1) / (wallA.length + 1);
-        const pz = frac * roomLen;
+      images.slice(0, half).forEach((imgMeta, idx) => {
         const frame = createFramedArtwork(imgMeta, roomRecord, idx, woodMat, goldMat);
-        frame.position.set(-roomWid / 2 + 0.24, 2.25, pz);
-        frame.rotation.y = Math.PI / 2;
-        branchGroup.add(frame);
+        frame.position.set(-roomWid / 2 + 0.24, 2.25, ((idx + 1) / (half + 1)) * roomLen);
+        frame.rotation.y = Math.PI / 2; branchGroup.add(frame);
       });
-
+      const wallB = images.slice(half);
       wallB.forEach((imgMeta, idx) => {
-        const frac = (idx + 1) / (wallB.length + 1);
-        const pz = frac * roomLen;
         const frame = createFramedArtwork(imgMeta, roomRecord, half + idx, woodMat, goldMat);
-        frame.position.set(roomWid / 2 - 0.24, 2.25, pz);
-        frame.rotation.y = -Math.PI / 2;
-        branchGroup.add(frame);
+        frame.position.set(roomWid / 2 - 0.24, 2.25, ((idx + 1) / (wallB.length + 1)) * roomLen);
+        frame.rotation.y = -Math.PI / 2; branchGroup.add(frame);
       });
 
-      // Add a tasteful marble bench in longer wings
       if (roomLen > 14) {
         const bench = createMarbleBench(marbleMat, goldMat);
-        bench.position.set(0, 0, roomLen * 0.5);
-        branchGroup.add(bench);
+        bench.position.set(0, 0, roomLen * 0.5); branchGroup.add(bench);
       }
 
-      // Recursively sprout secondary subfolder branches like tree limbs!
       if (subfolders.length > 0) {
         const endWorldX = entryX + Math.cos(angle) * roomLen;
         const endWorldZ = entryZ + Math.sin(angle) * roomLen;
         const spread = subfolders.length === 1 ? 0 : Math.min(0.85, 0.42 * (subfolders.length - 1));
-
         subfolders.forEach((sub, sIdx) => {
-          const offsetAngle = subfolders.length === 1
-            ? 0
-            : -spread / 2 + (sIdx / (subfolders.length - 1)) * spread;
+          const offsetAngle = subfolders.length === 1 ? 0 : -spread / 2 + (sIdx / (subfolders.length - 1)) * spread;
           const subAngle = angle + offsetAngle;
-          const gap = 1.6;
-          const sx = endWorldX + Math.cos(subAngle) * gap;
-          const sz = endWorldZ + Math.sin(subAngle) * gap;
-
           buildGalleryBranch(
-            sub,
-            sx,
-            sz,
-            subAngle,
-            depth + 1,
-            roomHeight - 0.4,
-            wallMat,
-            marbleMat,
-            woodMat,
-            goldMat,
-            floorMat,
-            steelMat,
-            glassMat,
-            breadcrumb
+            sub, endWorldX + Math.cos(subAngle) * 1.6, endWorldZ + Math.sin(subAngle) * 1.6,
+            subAngle, depth + 1, roomHeight - 0.4, wallMat, marbleMat, woodMat, goldMat, floorMat, steelMat, glassMat, breadcrumb
           );
         });
       }
@@ -1252,63 +967,28 @@ print("Created gallery_manifest.json successfully!")`;
 
     function createFramedArtwork(imgMeta, roomRecord, indexInRoom, woodMat, goldMat) {
       const group = new THREE.Group();
+      const artW = 2.0, artH = 1.45, mattePad = 0.16, frameBorder = 0.14;
 
-      const artW = 2.0;
-      const artH = 1.45;
-      const mattePad = 0.16;
-      const frameBorder = 0.14;
-
-      // Outer carved wood molding
-      const outer = new THREE.Mesh(
-        new THREE.BoxGeometry(artW + (mattePad + frameBorder) * 2, artH + (mattePad + frameBorder) * 2, 0.09),
-        woodMat
-      );
-      outer.castShadow = true;
-      group.add(outer);
-
-      // Ornate inner gold gilded bevel
-      const goldTrim = new THREE.Mesh(
-        new THREE.BoxGeometry(artW + mattePad * 2 + 0.08, artH + mattePad * 2 + 0.08, 0.105),
-        goldMat
-      );
+      const outer = new THREE.Mesh(new THREE.BoxGeometry(artW + (mattePad + frameBorder) * 2, artH + (mattePad + frameBorder) * 2, 0.09), woodMat);
+      outer.castShadow = true; group.add(outer);
+      const goldTrim = new THREE.Mesh(new THREE.BoxGeometry(artW + mattePad * 2 + 0.08, artH + mattePad * 2 + 0.08, 0.105), goldMat);
       group.add(goldTrim);
-
-      // Cream archival matte
-      const matte = new THREE.Mesh(
-        new THREE.BoxGeometry(artW + mattePad * 2, artH + mattePad * 2, 0.115),
-        new THREE.MeshStandardMaterial({ color: 0xf6f1e6, roughness: 0.9 })
-      );
+      const matte = new THREE.Mesh(new THREE.BoxGeometry(artW + mattePad * 2, artH + mattePad * 2, 0.115), new THREE.MeshStandardMaterial({ color: 0xf6f1e6, roughness: 0.9 }));
       group.add(matte);
 
-      // Artwork canvas
       const initialTex = imgMeta.isDemo ? createDemoArtworkTexture(imgMeta) : null;
-      const artMat = new THREE.MeshBasicMaterial({
-        map: initialTex,
-        color: initialTex ? 0xffffff : 0x221d18
-      });
+      const artMat = new THREE.MeshBasicMaterial({ map: initialTex, color: initialTex ? 0xffffff : 0x221d18 });
       const artMesh = new THREE.Mesh(new THREE.PlaneGeometry(artW, artH), artMat);
-      artMesh.position.z = 0.065;
-      artMesh.userData = { imgMeta, roomRecord, indexInRoom };
-      group.add(artMesh);
-      artworks.push(artMesh);
+      artMesh.position.z = 0.065; artMesh.userData = { imgMeta, roomRecord, indexInRoom };
+      group.add(artMesh); artworks.push(artMesh);
 
-      // Brass museum title plaque underneath frame
       const plaqueTex = createPlaqueTexture(imgMeta.name);
-      const plaque = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.15, 0.19),
-        new THREE.MeshBasicMaterial({ map: plaqueTex })
-      );
-      plaque.position.set(0, -(artH / 2 + mattePad + frameBorder + 0.24), 0.03);
-      group.add(plaque);
+      const plaque = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.19), new THREE.MeshBasicMaterial({ map: plaqueTex }));
+      plaque.position.set(0, -(artH / 2 + mattePad + frameBorder + 0.24), 0.03); group.add(plaque);
 
-      // Dynamic aspect ratio resize when real photo finishes loading
       group.userData.resizeForAspect = (aspect) => {
-        let w = 2.0;
-        let h = w / aspect;
-        if (h > 1.7) {
-          h = 1.7;
-          w = h * aspect;
-        }
+        let w = 2.0, h = w / aspect;
+        if (h > 1.7) { h = 1.7; w = h * aspect; }
         artMesh.scale.set(w / artW, h / artH, 1);
         matte.scale.set((w + mattePad * 2) / (artW + mattePad * 2), (h + mattePad * 2) / (artH + mattePad * 2), 1);
         goldTrim.scale.set((w + mattePad * 2 + 0.08) / (artW + mattePad * 2 + 0.08), (h + mattePad * 2 + 0.08) / (artH + mattePad * 2 + 0.08), 1);
@@ -1316,23 +996,15 @@ print("Created gallery_manifest.json successfully!")`;
         plaque.position.y = -(h / 2 + mattePad + frameBorder + 0.24);
       };
 
-      if (!imgMeta.isDemo && imgMeta.url) {
-        loadScaledImageTexture(imgMeta, artMesh);
-      }
-
+      if (!imgMeta.isDemo && (imgMeta.medUrl || imgMeta.url)) loadScaledImageTexture(imgMeta, artMesh);
       return group;
     }
 
-    // =========================================================================
-    // 4. DIRECTORY SIDEBAR, TELEPORT & LOCAL FOLDER PARSING
-    // =========================================================================
-    function renderDirectorySidebar(topRooms) {
+    function renderDirectorySidebar() {
       const list = document.getElementById('directory-list');
       list.innerHTML = '';
-
-      const stats = document.getElementById('directory-stats');
       const totalRooms = rooms.length - 1;
-      stats.textContent = `${totalRooms} gallery room${totalRooms === 1 ? '' : 's'} · ${artworks.length} frames`;
+      document.getElementById('directory-stats').textContent = `${totalRooms} gallery room${totalRooms === 1 ? '' : 's'} · ${artworks.length} frames`;
 
       const addBtn = (roomRec, isSub = false) => {
         const btn = document.createElement('button');
@@ -1353,20 +1025,14 @@ print("Created gallery_manifest.json successfully!")`;
         list.appendChild(btn);
       };
 
-      // Atrium first
       if (rooms[0]) addBtn(rooms[0], false);
-
-      // Then all other rooms in order
-      for (let i = 1; i < rooms.length; i++) {
-        addBtn(rooms[i], rooms[i].depth > 0);
-      }
+      for (let i = 1; i < rooms.length; i++) addBtn(rooms[i], rooms[i].depth > 0);
     }
 
     function teleportToRoom(roomRec) {
       camera.position.copy(roomRec.center);
       camera.lookAt(roomRec.lookAt);
-      yaw = camera.rotation.y;
-      pitch = camera.rotation.x;
+      yaw = camera.rotation.y; pitch = camera.rotation.x;
       updateRoomHUD(roomRec);
     }
 
@@ -1376,24 +1042,18 @@ print("Created gallery_manifest.json successfully!")`;
     }
 
     function detectCurrentRoom() {
-      const px = camera.position.x;
-      const pz = camera.position.z;
+      const px = camera.position.x, pz = camera.position.z;
       for (let i = rooms.length - 1; i >= 0; i--) {
         const b = rooms[i].bounds;
         if (!b) continue;
-        const dx = px - b.centerX;
-        const dz = pz - b.centerZ;
-        if (dx * dx + dz * dz <= b.radius * b.radius) {
-          updateRoomHUD(rooms[i]);
-          return;
-        }
+        const dx = px - b.centerX, dz = pz - b.centerZ;
+        if (dx * dx + dz * dz <= b.radius * b.radius) { updateRoomHUD(rooms[i]); return; }
       }
     }
 
     function handleLocalFolderSelect(files) {
       if (!files || !files.length) return;
       showToast('Scanning local folders and building 3D gallery...');
-
       const root = { name: 'Museum', path: '', images: [], subfolders: [] };
       const nodeMap = { '': root };
 
@@ -1401,57 +1061,39 @@ print("Created gallery_manifest.json successfully!")`;
         const rel = file.webkitRelativePath || file.name;
         const parts = rel.split('/');
         if (parts.length < 2) continue;
-
-        // Skip top-level selected folder wrapper name
         const innerParts = parts.slice(1);
         const fileName = innerParts.pop();
-
-        // Check ignore list
         if (innerParts.some(p => IGNORED_DIRS.has(p) || p.startsWith('.'))) continue;
         const ext = '.' + fileName.split('.').pop().toLowerCase();
         if (!IMAGE_EXTS.has(ext)) continue;
 
-        // Ensure folder nodes exist
-        let curPath = '';
-        let parentNode = root;
+        let curPath = '', parentNode = root;
         for (const folderName of innerParts) {
           curPath = curPath ? `${curPath}/${folderName}` : folderName;
           if (!nodeMap[curPath]) {
             const newNode = { name: folderName, path: curPath, images: [], subfolders: [] };
-            nodeMap[curPath] = newNode;
-            parentNode.subfolders.push(newNode);
+            nodeMap[curPath] = newNode; parentNode.subfolders.push(newNode);
           }
           parentNode = nodeMap[curPath];
         }
-
-        parentNode.images.push({
-          name: fileName,
-          url: URL.createObjectURL(file),
-          isDemo: false
-        });
+        const objUrl = URL.createObjectURL(file);
+        parentNode.images.push({ name: fileName, url: objUrl, medUrl: objUrl, fullUrl: objUrl, isDemo: false });
       }
 
       if (root.subfolders.length === 0 && root.images.length === 0) {
-        showToast('No supported images found in that folder.');
-        return;
+        showToast('No supported images found in that folder.'); return;
       }
-
       isLocalMode = true;
       document.getElementById('mode-badge').textContent = 'Local Folder Mode';
       buildMuseum(root);
       showToast(`Loaded ${artworks.length} photos across ${rooms.length - 1} gallery rooms!`);
     }
 
-    // =========================================================================
-    // 5. LIGHTBOX & UI HELPERS
-    // =========================================================================
     function openLightbox(roomRecord, index) {
-      activeLightboxRoom = roomRecord;
-      activeLightboxIndex = index;
+      activeLightboxRoom = roomRecord; activeLightboxIndex = index;
       updateLightboxView();
       const modal = document.getElementById('lightbox-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
       if (document.pointerLockElement) document.exitPointerLock();
     }
 
@@ -1459,14 +1101,11 @@ print("Created gallery_manifest.json successfully!")`;
       if (!activeLightboxRoom || !activeLightboxRoom.images.length) return;
       const imgMeta = activeLightboxRoom.images[activeLightboxIndex];
       const imgEl = document.getElementById('lightbox-img');
-
       if (imgMeta.isDemo) {
-        const tmpTex = createDemoArtworkTexture(imgMeta);
-        imgEl.src = tmpTex.image.toDataURL();
+        imgEl.src = createDemoArtworkTexture(imgMeta).image.toDataURL();
       } else {
-        imgEl.src = imgMeta.url;
+        imgEl.src = imgMeta.fullUrl || imgMeta.medUrl || imgMeta.url;
       }
-
       document.getElementById('lightbox-breadcrumb').textContent = activeLightboxRoom.breadcrumb;
       document.getElementById('lightbox-title').textContent = imgMeta.name;
       document.getElementById('lightbox-counter').textContent = `Artwork ${activeLightboxIndex + 1} of ${activeLightboxRoom.images.length}`;
@@ -1474,65 +1113,41 @@ print("Created gallery_manifest.json successfully!")`;
 
     function closeLightbox() {
       const modal = document.getElementById('lightbox-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
     }
 
     function showToast(msg) {
       const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.style.opacity = '1';
+      toast.textContent = msg; toast.style.opacity = '1';
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        toast.style.opacity = '0';
-      }, 3200);
+      window.__toastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 3200);
     }
 
-    // =========================================================================
-    // 6. EVENT LISTENERS (CONTROLS, RAYCAST, RESIZE)
-    // =========================================================================
     function bindEvents() {
       const dom = renderer.domElement;
-
-      // Double-click canvas for Pointer Lock first-person mode
-      dom.addEventListener('dblclick', () => {
-        if (dom.requestPointerLock) dom.requestPointerLock();
-      });
-
+      dom.addEventListener('dblclick', () => { if (dom.requestPointerLock) dom.requestPointerLock(); });
       document.addEventListener('pointerlockchange', () => {
         isPointerLocked = document.pointerLockElement === dom;
         document.getElementById('crosshair').classList.toggle('active', isPointerLocked);
       });
-
-      // Drag look fallback
       dom.addEventListener('mousedown', (e) => {
-        isDragging = true;
-        dragMoved = false;
-        prevPointer.x = e.clientX;
-        prevPointer.y = e.clientY;
+        isDragging = true; dragMoved = false; prevPointer.x = e.clientX; prevPointer.y = e.clientY;
       });
-
       window.addEventListener('mousemove', (e) => {
         if (isPointerLocked) {
-          yaw -= e.movementX * 0.0022;
-          pitch -= e.movementY * 0.0022;
+          yaw -= e.movementX * 0.0022; pitch -= e.movementY * 0.0022;
           pitch = Math.max(-Math.PI / 2.6, Math.min(Math.PI / 2.6, pitch));
         } else if (isDragging) {
-          const dx = e.clientX - prevPointer.x;
-          const dy = e.clientY - prevPointer.y;
+          const dx = e.clientX - prevPointer.x, dy = e.clientY - prevPointer.y;
           if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragMoved = true;
-          yaw -= dx * 0.0032;
-          pitch -= dy * 0.0032;
+          yaw -= dx * 0.0032; pitch -= dy * 0.0032;
           pitch = Math.max(-Math.PI / 2.6, Math.min(Math.PI / 2.6, pitch));
-          prevPointer.x = e.clientX;
-          prevPointer.y = e.clientY;
+          prevPointer.x = e.clientX; prevPointer.y = e.clientY;
         }
       });
-
       window.addEventListener('mouseup', (e) => {
         isDragging = false;
         if (!dragMoved && e.target === dom) {
-          // Raycast click to inspect painting
           mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
           mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
           raycaster.setFromCamera(mouse, camera);
@@ -1543,8 +1158,6 @@ print("Created gallery_manifest.json successfully!")`;
           }
         }
       });
-
-      // Keyboard WASD / Arrow movement
       window.addEventListener('keydown', (e) => {
         if (e.code === 'KeyW' || e.code === 'ArrowUp') moveState.forward = true;
         if (e.code === 'KeyS' || e.code === 'ArrowDown') moveState.backward = true;
@@ -1556,59 +1169,36 @@ print("Created gallery_manifest.json successfully!")`;
           document.getElementById('manifest-modal').classList.remove('flex');
         }
       });
-
       window.addEventListener('keyup', (e) => {
         if (e.code === 'KeyW' || e.code === 'ArrowUp') moveState.forward = false;
         if (e.code === 'KeyS' || e.code === 'ArrowDown') moveState.backward = false;
         if (e.code === 'KeyA' || e.code === 'ArrowLeft') moveState.left = false;
         if (e.code === 'KeyD' || e.code === 'ArrowRight') moveState.right = false;
       });
-
-      // Window resize
       window.addEventListener('resize', () => {
         camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
+        camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight);
       });
 
-      // HUD buttons
       const folderInput = document.getElementById('folder-input');
       document.getElementById('btn-load-folder').addEventListener('click', () => folderInput.click());
       folderInput.addEventListener('change', (e) => handleLocalFolderSelect(e.target.files));
 
       const sidebar = document.getElementById('directory-sidebar');
-      document.getElementById('btn-toggle-sidebar').addEventListener('click', () => {
-        sidebar.classList.toggle('translate-x-[110%]');
-      });
-      document.getElementById('btn-close-sidebar').addEventListener('click', () => {
-        sidebar.classList.add('translate-x-[110%]');
-      });
+      document.getElementById('btn-toggle-sidebar').addEventListener('click', () => sidebar.classList.toggle('translate-x-[110%]'));
+      document.getElementById('btn-close-sidebar').addEventListener('click', () => sidebar.classList.add('translate-x-[110%]'));
+      document.getElementById('btn-home').addEventListener('click', () => { if (rooms[0]) teleportToRoom(rooms[0]); });
 
-      document.getElementById('btn-home').addEventListener('click', () => {
-        if (rooms[0]) teleportToRoom(rooms[0]);
-      });
-
-      // Manifest modal
       const mModal = document.getElementById('manifest-modal');
-      document.getElementById('btn-manifest-modal').addEventListener('click', () => {
-        mModal.classList.remove('hidden');
-        mModal.classList.add('flex');
-      });
-      document.getElementById('manifest-close').addEventListener('click', () => {
-        mModal.classList.add('hidden');
-        mModal.classList.remove('flex');
-      });
+      document.getElementById('btn-manifest-modal').addEventListener('click', () => { mModal.classList.remove('hidden'); mModal.classList.add('flex'); });
+      document.getElementById('manifest-close').addEventListener('click', () => { mModal.classList.add('hidden'); mModal.classList.remove('flex'); });
       document.getElementById('btn-copy-script').addEventListener('click', () => {
         const ta = document.createElement('textarea');
-        ta.value = PYTHON_SCRIPT;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
+        ta.value = PYTHON_SCRIPT; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
         showToast('Python script copied to clipboard!');
       });
 
-      // Lightbox controls
       document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
       document.getElementById('lightbox-prev').addEventListener('click', () => {
         if (!activeLightboxRoom) return;
@@ -1622,62 +1212,53 @@ print("Created gallery_manifest.json successfully!")`;
       });
     }
 
-    // =========================================================================
-    // 7. ANIMATION LOOP & STARTUP
-    // =========================================================================
     const clock = new THREE.Clock();
 
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
+      for (const w of waterRipples) w.position.y = 0.16 + Math.sin(t * 1.4) * 0.015;
 
-      // Subtle shimmering water motion in central Louvre pool
-      for (const w of waterRipples) {
-        w.position.y = 0.16 + Math.sin(t * 1.4) * 0.015;
-      }
-
-      camera.rotation.y = yaw;
-      camera.rotation.x = pitch;
-
+      camera.rotation.y = yaw; camera.rotation.x = pitch;
       const speed = 8.4 * dt;
       const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
       const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-
       velocity.set(0, 0, 0);
       if (moveState.forward) velocity.add(forward);
       if (moveState.backward) velocity.sub(forward);
       if (moveState.right) velocity.add(right);
       if (moveState.left) velocity.sub(right);
-
       if (velocity.lengthSq() > 0) {
         velocity.normalize().multiplyScalar(speed);
-        camera.position.add(velocity);
-        camera.position.y = playerEyeHeight;
+        camera.position.add(velocity); camera.position.y = playerEyeHeight;
         detectCurrentRoom();
       }
-
       renderer.render(scene, camera);
     }
 
     async function startup() {
       initThree();
 
-      // Attempt to load ./gallery_manifest.json (for GitHub Pages mode)
       try {
         const res = await fetch('./gallery_manifest.json', { cache: 'no-store' });
         if (res.ok) {
-          const manifest = await res.json();
-          document.getElementById('mode-badge').textContent = 'Manifest JSON Mode';
-          buildMuseum(manifest);
-          showToast('Loaded gallery_manifest.json automatically!');
-          animate();
-          return;
+          const raw = await res.json();
+          const manifest = normalizeManifest(raw);
+          const hasContent = manifest && ((manifest.subfolders && manifest.subfolders.length > 0) || (manifest.images && manifest.images.length > 0));
+          if (hasContent) {
+            document.getElementById('mode-badge').textContent = 'Manifest JSON Mode';
+            buildMuseum(manifest);
+            showToast('Loaded gallery_manifest.json automatically!');
+            animate();
+            return;
+          }
         }
       } catch (err) {
         // Fallback smoothly to Demo Exhibition
       }
 
+      document.getElementById('mode-badge').textContent = 'Demo Exhibition';
       buildMuseum(createDemoManifest());
       animate();
     }
