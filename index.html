@@ -387,6 +387,13 @@ print("Created gallery_manifest.json successfully!")`;
     let activeLightboxIndex = 0;
 
     let marbleFloorTexture, limestoneWallTexture, courtyardStoneTexture;
+    let sharedMatteMaterial = null;
+    let roomVisibilityGroups = [];
+    const textureCache = new Map();
+    const pendingArtworkLoads = [];
+    const activeLoads = new Set();
+    const MAX_CONCURRENT_LOADS = 6;
+    let lastCullTime = 0;
 
     function initThree() {
       const container = document.getElementById('canvas-container');
@@ -399,7 +406,7 @@ print("Created gallery_manifest.json successfully!")`;
       camera.rotation.order = 'YXZ';
 
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.shadowMap.enabled = true;
@@ -641,39 +648,111 @@ print("Created gallery_manifest.json successfully!")`;
       return tex;
     }
 
-    function loadScaledImageTexture(imgMeta, targetMesh) {
-      const url = imgMeta.medUrl || imgMeta.url;
+    function applyTextureToMesh(entry, targetMesh) {
+      if (!targetMesh || !targetMesh.material) return;
+      targetMesh.material.map = entry.tex;
+      targetMesh.material.color.set(0xffffff);
+      targetMesh.material.needsUpdate = true;
+      const frameGroup = targetMesh.parent;
+      if (frameGroup && frameGroup.userData.resizeForAspect && entry.aspect) {
+        frameGroup.userData.resizeForAspect(entry.aspect);
+      }
+      targetMesh.userData.loaded = true;
+      targetMesh.userData.queued = false;
+    }
+
+    function pumpArtworkQueue() {
+      while (activeLoads.size < MAX_CONCURRENT_LOADS && pendingArtworkLoads.length > 0) {
+        const job = pendingArtworkLoads.shift();
+        const { imgMeta, targetMesh, url } = job;
+        if (!targetMesh || targetMesh.userData.loaded) continue;
+
+        if (textureCache.has(url)) {
+          const cached = textureCache.get(url);
+          if (cached.status === 'ready') {
+            applyTextureToMesh(cached, targetMesh);
+          } else if (cached.status === 'loading') {
+            cached.waiters.push(targetMesh);
+          } else {
+            targetMesh.userData.queued = false;
+          }
+          continue;
+        }
+
+        const record = { status: 'loading', tex: null, aspect: 1.33, waiters: [targetMesh] };
+        textureCache.set(url, record);
+        activeLoads.add(url);
+
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.decoding = 'async';
+        img.onload = () => {
+          activeLoads.delete(url);
+          const maxDim = 512;
+          let w = img.naturalWidth || img.width || 512;
+          let h = img.naturalHeight || img.height || 384;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.max(1, Math.round((h * maxDim) / w)); w = maxDim; }
+            else { w = Math.max(1, Math.round((w * maxDim) / h)); h = maxDim; }
+          }
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+
+          const tex = new THREE.CanvasTexture(c);
+          tex.encoding = THREE.sRGBEncoding;
+          tex.anisotropy = Math.min(2, maxAnisotropy);
+          disposableTextures.push(tex);
+
+          record.status = 'ready';
+          record.tex = tex;
+          record.aspect = w / h;
+
+          for (const mesh of record.waiters) {
+            applyTextureToMesh(record, mesh);
+          }
+          record.waiters.length = 0;
+          pumpArtworkQueue();
+        };
+        img.onerror = () => {
+          activeLoads.delete(url);
+          record.status = 'error';
+          for (const mesh of record.waiters) {
+            if (mesh && mesh.userData) {
+              mesh.userData.queued = false;
+              mesh.userData.failed = true;
+            }
+          }
+          record.waiters.length = 0;
+          pumpArtworkQueue();
+        };
+        img.src = url;
+      }
+    }
+
+    function enqueueArtworkTexture(imgMeta, targetMesh, priority = 1) {
+      if (!imgMeta || imgMeta.isDemo || targetMesh.userData.loaded || targetMesh.userData.queued) return;
+      const url = imgMeta.medUrl || imgMeta.url || imgMeta.fullUrl;
       if (!url) return;
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        const maxDim = 1024;
-        let w = img.naturalWidth || img.width;
-        let h = img.naturalHeight || img.height;
-        if (w > maxDim || h > maxDim) {
-          if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-          else { w = Math.round((w * maxDim) / h); h = maxDim; }
+      targetMesh.userData.queued = true;
+      const job = { imgMeta, targetMesh, url, priority };
+      if (priority === 0) pendingArtworkLoads.unshift(job);
+      else pendingArtworkLoads.push(job);
+      pumpArtworkQueue();
+    }
+
+    function loadNearbyRoomTextures(centerRoomIndex) {
+      const targetIndices = new Set([0]);
+      for (let i = 1; i < rooms.length; i++) {
+        if (Math.abs(i - centerRoomIndex) <= 2) targetIndices.add(i);
+      }
+      for (const mesh of artworks) {
+        const roomIdx = mesh.userData.roomIndex;
+        if (targetIndices.has(roomIdx)) {
+          enqueueArtworkTexture(mesh.userData.imgMeta, mesh, roomIdx === centerRoomIndex ? 0 : 1);
         }
-        const c = document.createElement('canvas');
-        c.width = w;
-        c.height = h;
-        c.getContext('2d').drawImage(img, 0, 0, w, h);
-
-        const tex = new THREE.CanvasTexture(c);
-        tex.encoding = THREE.sRGBEncoding;
-        tex.anisotropy = maxAnisotropy;
-        disposableTextures.push(tex);
-
-        targetMesh.material.map = tex;
-        targetMesh.material.color.set(0xffffff);
-        targetMesh.material.needsUpdate = true;
-
-        const frameGroup = targetMesh.parent;
-        if (frameGroup && frameGroup.userData.resizeForAspect) {
-          frameGroup.userData.resizeForAspect(w / h);
-        }
-      };
-      img.src = url;
+      }
     }
 
     function clearMuseum() {
@@ -683,6 +762,10 @@ print("Created gallery_manifest.json successfully!")`;
       rooms = [];
       artworks = [];
       waterRipples = [];
+      roomVisibilityGroups = [];
+      pendingArtworkLoads.length = 0;
+      activeLoads.clear();
+      textureCache.clear();
     }
 
     function createClassicalColumn(height, radius, marbleMat, goldMat) {
@@ -805,6 +888,7 @@ print("Created gallery_manifest.json successfully!")`;
       const courtyardMat = new THREE.MeshStandardMaterial({ map: courtyardStoneTexture, roughness: 0.72 });
       const marbleMat = new THREE.MeshStandardMaterial({ color: 0xf5f0e6, roughness: 0.35, metalness: 0.05 });
       const woodMat = new THREE.MeshStandardMaterial({ color: 0x3b2618, roughness: 0.45, metalness: 0.12 });
+      sharedMatteMaterial = new THREE.MeshStandardMaterial({ color: 0xf6f1e6, roughness: 0.9 });
       const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.28, metalness: 0.82 });
       const steelMat = new THREE.MeshStandardMaterial({ color: 0x2c3238, roughness: 0.4, metalness: 0.78 });
       const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xdcf0ff, transparent: true, opacity: 0.24, roughness: 0.08, metalness: 0.15, side: THREE.DoubleSide });
@@ -925,12 +1009,14 @@ print("Created gallery_manifest.json successfully!")`;
       const spawnPt = new THREE.Vector3(entryX, playerEyeHeight, entryZ).addScaledVector(dirVec, 2.2);
       const lookPt = new THREE.Vector3(entryX, playerEyeHeight, entryZ).addScaledVector(dirVec, roomLen);
 
+      const roomIndex = rooms.length;
       const roomRecord = {
         id: folder.path || folder.name, name: formatFolderName(folder.name), breadcrumb, depth,
-        center: spawnPt, lookAt: lookPt, images,
+        center: spawnPt, lookAt: lookPt, images, group: branchGroup, roomIndex,
         bounds: { centerX: worldCenter.x, centerZ: worldCenter.z, radius: Math.max(roomLen, roomWid) * 0.55 }
       };
       rooms.push(roomRecord);
+      roomVisibilityGroups.push({ index: roomIndex, group: branchGroup, bounds: roomRecord.bounds });
 
       const half = Math.ceil(images.length / 2);
       images.slice(0, half).forEach((imgMeta, idx) => {
@@ -970,16 +1056,17 @@ print("Created gallery_manifest.json successfully!")`;
       const artW = 2.0, artH = 1.45, mattePad = 0.16, frameBorder = 0.14;
 
       const outer = new THREE.Mesh(new THREE.BoxGeometry(artW + (mattePad + frameBorder) * 2, artH + (mattePad + frameBorder) * 2, 0.09), woodMat);
-      outer.castShadow = true; group.add(outer);
+      group.add(outer);
       const goldTrim = new THREE.Mesh(new THREE.BoxGeometry(artW + mattePad * 2 + 0.08, artH + mattePad * 2 + 0.08, 0.105), goldMat);
       group.add(goldTrim);
-      const matte = new THREE.Mesh(new THREE.BoxGeometry(artW + mattePad * 2, artH + mattePad * 2, 0.115), new THREE.MeshStandardMaterial({ color: 0xf6f1e6, roughness: 0.9 }));
+      const matte = new THREE.Mesh(new THREE.BoxGeometry(artW + mattePad * 2, artH + mattePad * 2, 0.115), sharedMatteMaterial);
       group.add(matte);
 
       const initialTex = imgMeta.isDemo ? createDemoArtworkTexture(imgMeta) : null;
       const artMat = new THREE.MeshBasicMaterial({ map: initialTex, color: initialTex ? 0xffffff : 0x221d18 });
       const artMesh = new THREE.Mesh(new THREE.PlaneGeometry(artW, artH), artMat);
-      artMesh.position.z = 0.065; artMesh.userData = { imgMeta, roomRecord, indexInRoom };
+      const roomIndex = (roomRecord && typeof roomRecord.roomIndex === 'number') ? roomRecord.roomIndex : rooms.indexOf(roomRecord);
+      artMesh.position.z = 0.065; artMesh.userData = { imgMeta, roomRecord, roomIndex, indexInRoom, loaded: false, queued: false, failed: false };
       group.add(artMesh); artworks.push(artMesh);
 
       const plaqueTex = createPlaqueTexture(imgMeta.name);
@@ -996,7 +1083,7 @@ print("Created gallery_manifest.json successfully!")`;
         plaque.position.y = -(h / 2 + mattePad + frameBorder + 0.24);
       };
 
-      if (!imgMeta.isDemo && (imgMeta.medUrl || imgMeta.url)) loadScaledImageTexture(imgMeta, artMesh);
+      // Lazy-loaded by loadNearbyRoomTextures() when entering/nearing a room
       return group;
     }
 
@@ -1029,11 +1116,25 @@ print("Created gallery_manifest.json successfully!")`;
       for (let i = 1; i < rooms.length; i++) addBtn(rooms[i], rooms[i].depth > 0);
     }
 
+    function applyRoomCulling(activeIndex) {
+      const px = camera.position.x, pz = camera.position.z;
+      for (const item of roomVisibilityGroups) {
+        const dx = px - item.bounds.centerX;
+        const dz = pz - item.bounds.centerZ;
+        const dist = Math.sqrt(dx * dx + dz * dz);
+        const nearActive = Math.abs(item.index - activeIndex) <= 2;
+        item.group.visible = nearActive || dist < 68;
+      }
+    }
+
     function teleportToRoom(roomRec) {
       camera.position.copy(roomRec.center);
       camera.lookAt(roomRec.lookAt);
       yaw = camera.rotation.y; pitch = camera.rotation.x;
       updateRoomHUD(roomRec);
+      const idx = (roomRec && typeof roomRec.roomIndex === 'number') ? roomRec.roomIndex : Math.max(0, rooms.indexOf(roomRec));
+      applyRoomCulling(idx);
+      loadNearbyRoomTextures(idx);
     }
 
     function updateRoomHUD(roomRec) {
@@ -1047,7 +1148,16 @@ print("Created gallery_manifest.json successfully!")`;
         const b = rooms[i].bounds;
         if (!b) continue;
         const dx = px - b.centerX, dz = pz - b.centerZ;
-        if (dx * dx + dz * dz <= b.radius * b.radius) { updateRoomHUD(rooms[i]); return; }
+        if (dx * dx + dz * dz <= b.radius * b.radius) {
+          updateRoomHUD(rooms[i]);
+          const now = performance.now();
+          if (now - lastCullTime > 250) {
+            lastCullTime = now;
+            applyRoomCulling(i);
+            loadNearbyRoomTextures(i);
+          }
+          return;
+        }
       }
     }
 
